@@ -21,10 +21,11 @@ const getRoomRef = (code: string) => ref(db, `rooms/${code}`);
 function normalizeBoard(raw: any): Board {
   const board: Board = Array(9).fill(null);
   if (!raw) return board;
-  if (Array.isArray(raw)) return raw.length === 9 ? raw : board;
+  // Firebase omits null cells and may return the board as an object or as a
+  // shorter array (e.g. ['O'] when only cell 0 is taken), so read it by index.
   Object.entries(raw).forEach(([key, value]) => {
     const idx = parseInt(key);
-    if (idx >= 0 && idx < 9) board[idx] = value as CellValue;
+    if (idx >= 0 && idx < 9) board[idx] = (value ?? null) as CellValue;
   });
   return board;
 }
