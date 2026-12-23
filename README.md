@@ -34,8 +34,11 @@ El juego usa **Firebase Realtime Database** para sincronizar ambos dispositivos.
 1. En el panel izquierdo → **Build → Realtime Database**
 2. Clic **"Crear base de datos"**
 3. Selecciona ubicación: **us-central1**
-4. Modo de inicio: **"Modo de prueba"** (permite lectura/escritura sin auth)
+4. Modo de inicio: **"Modo bloqueado"**
 5. Clic **Habilitar**
+6. Abre la pestaña **Reglas**, pega el contenido de [`database.rules.json`](database.rules.json) y clic en **Publicar**
+
+> No uses el "Modo de prueba": deja la base abierta a cualquiera y deja de funcionar a los 30 días.
 
 ### 1.3 Obtener tus credenciales
 
@@ -159,18 +162,18 @@ tictactoe-multiplayer/
 | No sincroniza | Asegúrate de que ambos teléfonos tengan internet |
 | Error Firebase | Revisa que el `databaseURL` en `firebase.ts` sea correcto |
 | Expo no conecta | Verifica que estés en la misma red WiFi |
-| "Permission denied" | En Firebase Console → Rules → cambia `false` por `true` |
+| "Permission denied" | Publica las reglas de `database.rules.json` (ver abajo) |
 
 ### Reglas de Firebase (si hay error de permisos):
-En Firebase Console → Realtime Database → Rules:
-```json
-{
-  "rules": {
-    ".read": true,
-    ".write": true
-  }
-}
+En Firebase Console → Realtime Database → Reglas, pega el contenido de [`database.rules.json`](database.rules.json) y publícalo.
+También puedes hacerlo desde la terminal:
+```bash
+npx firebase-tools deploy --only database --project TU-PROYECTO
 ```
+
+Estas reglas solo permiten entrar a una sala si se conoce su código de 6 caracteres. Nadie puede ver la lista
+de salas ni guardar otro tipo de datos. No pongas `".read": true` ni `".write": true` en la raíz: cualquiera
+podría leer, cambiar o borrar toda la base.
 
 ---
 

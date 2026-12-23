@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
+        ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.exists() && (!data.exists() || newData.child('phase').val() !== 'waiting')",
+        ".validate": "newData.hasChildren(['currentTurn', 'scores', 'round', 'phase', 'players'])",
+        "board": {
+          "$cell": {
+            ".validate": "$cell.matches(/^[0-8]$/) && (newData.val() === 'O' || newData.val() === 'X')"
+          }
+        },
+        "currentTurn": {
+          ".validate": "newData.val() === 'player1' || newData.val() === 'player2'"
+        },
+        "scores": {
+          ".validate": "newData.hasChildren(['player1', 'player2'])",
+          "player1": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+          },
+          "player2": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5"
+          },
+          "$other": { ".validate": false }
+        },
+        "round": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+        },
+        "phase": {
+          ".validate": "newData.isString() && newData.val().matches(/^(waiting|playing|round_over|game_over)$/)"
+        },
+        "roundWinner": {
+          ".validate": "newData.isString() && newData.val().matches(/^(player1|player2|draw)$/)"
+        },
+        "gameWinner": {
+          ".validate": "newData.val() === 'player1' || newData.val() === 'player2'"
+        },
+        "players": {
+          ".validate": "newData.hasChild('player1')",
+          "player1": { ".validate": "newData.val() === $code + '_p1'" },
+          "player2": { ".validate": "newData.val() === $code + '_p2'" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
