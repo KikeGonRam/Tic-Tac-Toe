@@ -1,187 +1,78 @@
-# 🎮 TicTacToe X — Multiplayer en Tiempo Real
-### Expo Go · Firebase Realtime Database · TypeScript
+# TicTacToe X
 
-> Juego de Tic-Tac-Toe para 2 jugadores en **diferentes dispositivos**, en tiempo real.
-> Jugador 1 = ○ (Círculo, cian) | Jugador 2 = ✕ (Tache, naranja)
-> Serie de **5 rondas** — gana quien llegue primero a **3 victorias**
+[![CI](https://github.com/KikeGonRam/Tic-Tac-Toe/actions/workflows/ci.yml/badge.svg)](https://github.com/KikeGonRam/Tic-Tac-Toe/actions/workflows/ci.yml)
 
----
+Tres en raya para dos personas en dos teléfonos distintos, en tiempo real, o contra la máquina. Hecho con Expo, React Native, TypeScript y Firebase Realtime Database.
 
-## 📋 REQUISITOS PREVIOS
+[Documentación](docs/README.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md)
 
-- Node.js ≥ 18
-- npm o yarn
-- **Expo Go** instalado en ambos teléfonos
-  - iOS: https://apps.apple.com/app/expo-go/id982107779
-  - Android: https://play.google.com/store/apps/details?id=host.exp.exponent
-- Cuenta gratuita en Firebase (https://firebase.google.com)
+![Menú, sala en espera, partida, fin de ronda y aviso de sala inexistente](docs/assets/pantallas.png)
 
----
+## Qué hace
 
-## 🔥 PASO 1 — Configurar Firebase (OBLIGATORIO)
+- **Multijugador:** una persona crea la sala y comparte un código de 6 caracteres; la otra entra con él.
+- **Modo solo:** fácil (jugadas al azar) o difícil (minimax, no se le puede ganar).
+- Serie de hasta 5 rondas; gana quien llega antes a 3. Con puntos iguales tras la quinta decide quien ganó esa ronda y, si también fue empate, la serie queda empatada.
+- 15 segundos por turno. Al agotarse, se juega una casilla libre al azar.
+- Tema claro y oscuro, sonidos y música.
 
-El juego usa **Firebase Realtime Database** para sincronizar ambos dispositivos.
+## Arrancar
 
-### 1.1 Crear proyecto Firebase
-
-1. Ve a https://console.firebase.google.com
-2. Clic en **"Agregar proyecto"**
-3. Nombre: `tictactoe-juego` (o el que quieras)
-4. Desactiva Google Analytics (opcional) → Crear proyecto
-
-### 1.2 Activar Realtime Database
-
-1. En el panel izquierdo → **Build → Realtime Database**
-2. Clic **"Crear base de datos"**
-3. Selecciona ubicación: **us-central1**
-4. Modo de inicio: **"Modo bloqueado"**
-5. Clic **Habilitar**
-6. Abre la pestaña **Reglas**, pega el contenido de [`database.rules.json`](database.rules.json) y clic en **Publicar**
-
-> No uses el "Modo de prueba": deja la base abierta a cualquiera y deja de funcionar a los 30 días.
-
-### 1.3 Obtener tus credenciales
-
-1. Ve a **Configuración del proyecto** (⚙️ engranaje arriba izquierda)
-2. Sección **"Tus apps"** → clic en **</>** (Web)
-3. Nombre de app: `tictactoe-web`
-4. Clic **Registrar app**
-5. Copia el objeto `firebaseConfig` que aparece
-
-### 1.4 Pegar tus credenciales
-
-Abre el archivo `utils/firebase.ts` y reemplaza:
-
-```typescript
-const firebaseConfig = {
-  apiKey: "AIzaSyDEMO_REPLACE_WITH_YOUR_KEY",        // ← Tu apiKey
-  authDomain: "tictactoe-demo.firebaseapp.com",       // ← Tu authDomain
-  databaseURL: "https://tictactoe-demo-default-rtdb.firebaseio.com",  // ← Tu databaseURL
-  projectId: "tictactoe-demo",                        // ← Tu projectId
-  storageBucket: "tictactoe-demo.appspot.com",        // ← Tu storageBucket
-  messagingSenderId: "000000000000",                  // ← Tu messagingSenderId
-  appId: "1:000000000000:web:0000000000000000"        // ← Tu appId
-};
-```
-
-> ⚠️ **IMPORTANTE**: La `databaseURL` debe coincidir con tu región.
-> Ejemplo: `https://TU-PROYECTO-default-rtdb.firebaseio.com`
-
----
-
-## 📦 PASO 2 — Instalar dependencias
+Necesitas Node 24 y Expo Go en el teléfono, o un navegador.
 
 ```bash
-cd tictactoe-multiplayer
-npm install
+git clone https://github.com/KikeGonRam/Tic-Tac-Toe.git
+cd Tic-Tac-Toe
+npm ci
+npx expo start      # escanea el QR, o pulsa "w" para abrirlo en el navegador
 ```
 
----
+### Usar tu propia base de Firebase
 
-## 🚀 PASO 3 — Ejecutar el proyecto
+1. Crea un proyecto en la [consola de Firebase](https://console.firebase.google.com) y una **Realtime Database** en modo bloqueado.
+2. Registra una app web y copia sus datos en `src/services/firebase.ts`.
+3. Publica las reglas: `npx firebase-tools deploy --only database --project TU-PROYECTO`.
+
+No uses el modo de prueba de Firebase: deja la base abierta a cualquiera.
+
+### Desarrollar sin tocar la base real
+
+Requiere Java 25 o posterior.
 
 ```bash
-npx expo start
+cp .env.example .env    # y pon EXPO_PUBLIC_DATABASE_EMULATOR=127.0.0.1:9000
+npm run emulador        # en otra terminal: npx expo start --web
 ```
 
-Aparecerá un **código QR** en la terminal.
+## Comandos
 
-### En cada teléfono:
-- **Android**: Abre Expo Go → escanea el QR
-- **iOS**: Abre la cámara → escanea el QR → toca la notificación
+| Comando | Qué comprueba |
+| --- | --- |
+| `npm run lint` | ESLint con las reglas de Expo, sin avisos |
+| `npm run typecheck` | Tipos de TypeScript |
+| `npm test` | Reglas del juego, reloj y recorridos de pantalla |
+| `npm run test:reglas` | Dos clientes reales contra el emulador con `database.rules.json` |
+| `npm run build:web` | Compila la versión web en `dist/` |
 
-> 🌐 Ambos dispositivos deben estar en la **misma red WiFi** que tu computadora.
-
----
-
-## 🎮 CÓMO JUGAR
-
-### Dispositivo 1 (Jugador ○):
-1. Toca **"CREAR SALA"**
-2. Se genera un código de 6 letras (ej: `KXRM4F`)
-3. Comparte ese código con el otro jugador
-
-### Dispositivo 2 (Jugador ✕):
-1. Toca **"UNIRSE A SALA"**
-2. Escribe el código recibido
-3. Toca **"ENTRAR →"**
-
-### Juego:
-- El **Jugador 1 (○)** siempre comienza cada ronda
-- Se juegan hasta **5 rondas**
-- Gana quien llegue primero a **3 victorias de ronda**
-- En ronda 5 con empate 2-2, gana el ganador de esa ronda
-- Al terminar la serie, el **Jugador 1** puede reiniciar
-
----
-
-## 🏗️ ESTRUCTURA DEL PROYECTO
+## Organización
 
 ```
-tictactoe-multiplayer/
-├── app/
-│   ├── _layout.tsx          # Configuración de navegación
-│   └── index.tsx            # Pantalla principal (orquestador)
-├── components/
-│   ├── LobbyScreen.tsx      # Menú inicial: crear/unirse
-│   ├── WaitingScreen.tsx    # Espera al segundo jugador
-│   ├── GameScreen.tsx       # Pantalla de juego activo
-│   ├── Board.tsx            # Tablero 3x3
-│   ├── ScoreBoard.tsx       # Marcador y rondas
-│   └── RoundOverlay.tsx     # Modal fin de ronda / partida
-├── hooks/
-│   └── useMultiplayerGame.ts # Lógica Firebase + game state
-├── utils/
-│   ├── firebase.ts          # Configuración Firebase ← EDITAR ESTO
-│   ├── gameLogic.ts         # Lógica del juego (ganadores, etc.)
-│   └── theme.ts             # Colores y estilos globales
-├── app.json                 # Config Expo
-├── babel.config.js
-├── package.json
-└── tsconfig.json
+src/
+  app/          rutas de Expo Router: layout y pantalla única
+  screens/      menú, espera y partida
+  components/   ui/ (genéricos), lobby/ (menú), game/ (partida)
+  hooks/        partida en solitario, multijugador, reloj, sonido
+  services/     conexión a Firebase y operaciones de la sala
+  utils/        reglas del juego, rival de la máquina, códigos de sala
+  theme/        colores, tamaños y estilos según el tema
+  types/        tipos compartidos
+tests/          UT (unidades), SIT (emulador), UAT (recorridos)
 ```
 
----
+## Límites
 
-## 🎨 DISEÑO
-
-- **Tema**: Dark cyberpunk con neón cian (#00D4FF) y naranja (#FF6B35)
-- ○ (Círculo) = Jugador 1 en **cian eléctrico** con glow
-- ✕ (Tache) = Jugador 2 en **naranja neón** con sombra
-- Líneas de grid con efecto de luz
-- Animaciones de entrada en modales
-- Indicadores de turno en tiempo real
-
----
-
-## 🐛 SOLUCIÓN DE PROBLEMAS
-
-| Problema | Solución |
-|---|---|
-| "Sala no encontrada" | Verifica que el código sea exacto (6 caracteres) |
-| No sincroniza | Asegúrate de que ambos teléfonos tengan internet |
-| Error Firebase | Revisa que el `databaseURL` en `firebase.ts` sea correcto |
-| Expo no conecta | Verifica que estés en la misma red WiFi |
-| "Permission denied" | Publica las reglas de `database.rules.json` (ver abajo) |
-
-### Reglas de Firebase (si hay error de permisos):
-En Firebase Console → Realtime Database → Reglas, pega el contenido de [`database.rules.json`](database.rules.json) y publícalo.
-También puedes hacerlo desde la terminal:
-```bash
-npx firebase-tools deploy --only database --project TU-PROYECTO
-```
-
-Estas reglas solo permiten entrar a una sala si se conoce su código de 6 caracteres. Nadie puede ver la lista
-de salas ni guardar otro tipo de datos. No pongas `".read": true` ni `".write": true` en la raíz: cualquiera
-podría leer, cambiar o borrar toda la base.
-
----
-
-## 📱 COMPATIBILIDAD
-
-- ✅ iOS 13+
-- ✅ Android 6+
-- ✅ Expo Go (sin build nativo necesario)
-- ✅ Funciona con hotspot si no hay WiFi compartido
-
----
+- Sin cuentas: quien tenga el código de una sala puede escribir en ella. Las reglas validan el formato de los datos, no quién mueve.
+- Si una persona cierra la app, la otra no recibe aviso, y su reloj no se agota porque corre en el dispositivo de quien tiene el turno.
+- Las salas terminadas no se borran solas: hay que limpiarlas desde la consola.
+- `npm audit` señala fallos altos en `image-size`, `decode-uri-component` y `parse5`, que llegan con Expo SDK 56 y Jest y no tienen versión compatible. No hay ninguno crítico.
+- La versión web se ha probado en Edge. Los builds nativos con `expo-audio` no se han probado en un teléfono.
