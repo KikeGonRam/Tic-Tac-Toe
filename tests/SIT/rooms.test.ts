@@ -101,7 +101,7 @@ describe('sala', () => {
     stop();
     onState.mockClear();
     await playMove(ana, code, 'player1', 0);
-    await read(code);
+    await get(ref(beto, `rooms/${code}`)); // da tiempo a que el aviso llegara a beto
     expect(onState).not.toHaveBeenCalled();
   });
 });
