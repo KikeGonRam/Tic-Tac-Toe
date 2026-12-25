@@ -1,7 +1,7 @@
 // Dos clientes reales de Firebase contra el emulador, con database.rules.json aplicado.
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectDatabaseEmulator, get, getDatabase, ref, remove, set, update, type Database } from 'firebase/database';
-import type { GameState } from '@/types/game';
+import type { GameState, Player } from '@/types/game';
 import { advanceRound, createRoom, joinRoom, parseRoom, playMove, watchRoom } from '@/services/rooms';
 
 const PROJECT = 'demo-tictactoe';
@@ -39,6 +39,18 @@ const watch = (db: Database, code: string) =>
     stops.push(watchRoom(db, code, () => resolve(), reject));
   });
 
+/** Espera a que a ese cliente le llegue un estado que cumpla la condición. */
+const sees = (db: Database, code: string, condition: (state: GameState) => boolean) =>
+  new Promise<void>((resolve, reject) => {
+    stops.push(watchRoom(db, code, state => { if (condition(state)) resolve(); }, reject));
+  });
+
+/** Juega como en la app: el tablero solo se puede tocar cuando la pantalla muestra tu turno. */
+async function play(db: Database, code: string, player: Player, cell: number) {
+  await sees(db, code, state => state.phase === 'playing' && state.currentTurn === player);
+  return playMove(db, code, player, cell);
+}
+
 async function startGame() {
   const code = await createRoom(ana);
   expect(await joinRoom(beto, code)).toBe('ok');
@@ -49,8 +61,8 @@ async function startGame() {
 describe('sala', () => {
   test('crear, unirse y jugar por turnos', async () => {
     const code = await startGame();
-    expect(await playMove(ana, code, 'player1', 0)).toBe(true);
-    expect(await playMove(beto, code, 'player2', 4)).toBe(true);
+    expect(await play(ana, code, 'player1', 0)).toBe(true);
+    expect(await play(beto, code, 'player2', 4)).toBe(true);
     const state = await read(code);
     expect(state.board).toEqual(['O', null, null, null, 'X', null, null, null, null]);
     expect(state.currentTurn).toBe('player1');
@@ -78,8 +90,9 @@ describe('sala', () => {
   test('jugadas fuera de turno o en casilla ocupada no cambian nada', async () => {
     const code = await startGame();
     expect(await playMove(beto, code, 'player2', 0)).toBe(false);
-    await playMove(ana, code, 'player1', 0);
-    expect(await playMove(beto, code, 'player2', 0)).toBe(false);
+    await play(ana, code, 'player1', 0);
+    // En su turno, para que el rechazo se deba a la casilla ocupada.
+    expect(await play(beto, code, 'player2', 0)).toBe(false);
     expect((await read(code)).board[0]).toBe('O');
   });
 
@@ -87,8 +100,9 @@ describe('sala', () => {
     const code = await startGame();
     for (const [db, player, cell] of [
       [ana, 'player1', 0], [beto, 'player2', 3], [ana, 'player1', 1], [beto, 'player2', 4], [ana, 'player1', 2],
-    ] as const) await playMove(db, code, player, cell);
+    ] as const) await play(db, code, player, cell);
     expect((await read(code)).phase).toBe('round_over');
+    await Promise.all([ana, beto].map(db => sees(db, code, state => state.phase === 'round_over')));
     const done = await Promise.all([advanceRound(ana, code), advanceRound(beto, code)]);
     expect(done.filter(Boolean)).toHaveLength(1);
     expect((await read(code)).round).toBe(2);
