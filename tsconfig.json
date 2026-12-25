@@ -3,10 +3,16 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
+      "@/assets/*": [
+        "./assets/*"
+      ],
       "@/*": [
-        "./*"
+        "./src/*"
       ]
-    }
+    },
+    "types": [
+      "jest"
+    ]
   },
   "include": [
     "**/*.ts",

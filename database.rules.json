@@ -5,7 +5,7 @@
     "rooms": {
       "$code": {
         ".read": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/)",
-        ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.exists() && (!data.exists() || newData.child('phase').val() !== 'waiting')",
+        ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.exists() && (data.exists() ? newData.child('phase').val() !== 'waiting' : newData.child('phase').val() === 'waiting')",
         ".validate": "newData.hasChildren(['currentTurn', 'scores', 'round', 'phase', 'players'])",
         "board": {
           "$cell": {
@@ -38,7 +38,7 @@
           ".validate": "newData.val() === 'player1' || newData.val() === 'player2'"
         },
         "players": {
-          ".validate": "newData.hasChild('player1')",
+          ".validate": "newData.hasChild('player1') && (!data.hasChild('player2') || newData.hasChild('player2'))",
           "player1": { ".validate": "newData.val() === $code + '_p1'" },
           "player2": { ".validate": "newData.val() === $code + '_p2'" },
           "$other": { ".validate": false }

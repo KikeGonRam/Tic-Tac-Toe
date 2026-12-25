@@ -19,14 +19,14 @@ jobs:
     if: ${{ event.app_version.state == 'waiting_for_review' }}
     params:
       webhook_url: ${{ env.SLACK_WEBHOOK_URL }}
-      message: '⏳ TicTacToe X v${{ event.app_version.version }} — enviada, en cola de revisión de Apple.'
+      message: 'TicTacToe X v${{ event.app_version.version }} — enviada, en cola de revisión de Apple.'
 
   notify_in_review:
     type: slack
     if: ${{ event.app_version.state == 'in_review' }}
     params:
       webhook_url: ${{ env.SLACK_WEBHOOK_URL }}
-      message: '🔍 TicTacToe X v${{ event.app_version.version }} — Apple está revisando la app ahora.'
+      message: 'TicTacToe X v${{ event.app_version.version }} — Apple está revisando la app ahora.'
 
   notify_accepted:
     type: slack

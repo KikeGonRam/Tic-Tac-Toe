@@ -25,6 +25,7 @@ ios/
 .env.development
 .env.production
 *.env
+!.env.example
 
 # Keys & secrets
 *.keystore
@@ -50,3 +51,7 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Emulador de Firebase
+*-debug.log
+firebase.local.json
