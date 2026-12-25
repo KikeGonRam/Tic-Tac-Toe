@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
@@ -33,7 +33,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      # El emulador de Firebase necesita Java 21 o posterior; la imagen ya lo trae instalado.
-      - run: echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts
+      # firebase-tools 16 exige Java 25 para el emulador.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
       - run: npm run test:reglas

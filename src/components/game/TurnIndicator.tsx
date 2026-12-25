@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTurnTimer } from '@/hooks/useTurnTimer';
@@ -6,6 +6,15 @@ import type { Player } from '@/types/game';
 import { rs, hs, nativeDriver, type ThemeColors } from '@/theme/theme';
 import { useTheme } from '@/theme/ThemeContext';
 import { useStyles } from '@/theme/useStyles';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+interface Status { text: string; icon: IconName; color: string }
+
+function getStatus(colors: ThemeColors, myColor: string, isMyTurn: boolean, isAIThinking: boolean): Status {
+  if (isAIThinking) return { text: 'IA PENSANDO...', icon: 'sync-outline', color: colors.gold };
+  if (isMyTurn) return { text: 'TU TURNO', icon: 'person-outline', color: myColor };
+  return { text: 'TURNO DEL RIVAL', icon: 'hourglass-outline', color: colors.grayMuted };
+}
 
 interface Props {
   myRole: Player;
@@ -22,8 +31,7 @@ export default function TurnIndicator({ myRole, isMyTurn, isAIThinking, showRiva
   const myBgGlow = myRole === 'player1' ? colors.cyanGlow : colors.orangeGlow;
   const { timeLeft, fraction, isUrgent } = useTurnTimer(isMyTurn, onExpire);
   const timerColor = isUrgent ? colors.error : myColor;
-  const turnText = isAIThinking ? 'IA PENSANDO...' : isMyTurn ? 'TU TURNO' : 'TURNO DEL RIVAL';
-  const turnColor = isAIThinking ? colors.gold : isMyTurn ? myColor : colors.grayMuted;
+  const { text, icon, color } = getStatus(colors, myColor, isMyTurn, isAIThinking);
 
   // Barra del tiempo
   const [timerAnim] = useState(() => new Animated.Value(1));
@@ -70,11 +78,11 @@ export default function TurnIndicator({ myRole, isMyTurn, isAIThinking, showRiva
           shadowRadius: 6,
         }]} />
         <Ionicons
-          name={isAIThinking ? 'sync-outline' : isMyTurn ? 'person-outline' : 'hourglass-outline'}
+          name={icon}
           size={rs(15)}
-          color={turnColor}
+          color={color}
         />
-        <Text style={[s.turnText, { color: turnColor }]}>{turnText}</Text>
+        <Text style={[s.turnText, { color }]}>{text}</Text>
       </Animated.View>
 
       {/* Timer — shows during your turn with countdown */}

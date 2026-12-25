@@ -6,7 +6,7 @@
 | SIT | `tests/SIT` | Tres clientes de Firebase contra el emulador: entrada simultánea, turnos, avance de ronda y las reglas de `database.rules.json` |
 | UAT | `tests/UAT` | Recorridos con la app dibujada: sala inexistente, sin conexión, cancelar la espera, serie empatada y salir del modo solo |
 
-`npm test` ejecuta UT y UAT, sin red. `npm run test:reglas` descarga el emulador de Firebase la primera vez y necesita Java 21 o posterior; usa el proyecto ficticio `demo-tictactoe`, que no puede alcanzar servicios reales.
+`npm test` ejecuta UT y UAT, sin red. `npm run test:reglas` descarga el emulador de Firebase la primera vez y necesita Java 25 o posterior; usa el proyecto ficticio `demo-tictactoe`, que no puede alcanzar servicios reales.
 
 ## Sin cubrir
 

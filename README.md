@@ -37,7 +37,7 @@ No uses el modo de prueba de Firebase: deja la base abierta a cualquiera.
 
 ### Desarrollar sin tocar la base real
 
-Requiere Java 21 o posterior.
+Requiere Java 25 o posterior.
 
 ```bash
 cp .env.example .env    # y pon EXPO_PUBLIC_DATABASE_EMULATOR=127.0.0.1:9000

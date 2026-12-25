@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { ThemeColors, darkColors, lightColors } from './theme';
 
@@ -16,8 +16,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [manual, setManual] = useState<boolean | null>(null);
   const isDark = manual ?? scheme !== 'light';
 
+  const value = useMemo(
+    () => ({ colors: isDark ? darkColors : lightColors, isDark, toggle: () => setManual(!isDark) }),
+    [isDark],
+  );
+
   return (
-    <Ctx.Provider value={{ colors: isDark ? darkColors : lightColors, isDark, toggle: () => setManual(!isDark) }}>
+    <Ctx.Provider value={value}>
       {children}
     </Ctx.Provider>
   );
