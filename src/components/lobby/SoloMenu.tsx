@@ -16,16 +16,20 @@ export default function SoloMenu({ onStart, onBack }: Props) {
     <View style={s.subSection}>
       <SubHeader title="DIFICULTAD" onBack={onBack} />
       <View style={s.diffRow}>
-        <ScaleBtn style={[s.diffBtn, s.diffEasy]} onPress={() => onStart('easy')}>
-          <Ionicons name="happy-outline" size={rs(36)} color={colors.success} />
-          <Text style={[s.diffTitle, { color: colors.success }]}>FÁCIL</Text>
-          <Text style={s.diffDesc}>IA aleatoria</Text>
-        </ScaleBtn>
-        <ScaleBtn style={[s.diffBtn, s.diffHard]} onPress={() => onStart('hard')}>
-          <Ionicons name="skull-outline" size={rs(36)} color={colors.error} />
-          <Text style={[s.diffTitle, { color: colors.error }]}>DIFÍCIL</Text>
-          <Text style={s.diffDesc}>IA Minimax</Text>
-        </ScaleBtn>
+        <View style={s.diffCol}>
+          <ScaleBtn style={[s.diffBtn, s.diffEasy]} onPress={() => onStart('easy')}>
+            <Ionicons name="happy-outline" size={rs(36)} color={colors.success} />
+            <Text style={[s.diffTitle, { color: colors.success }]}>FÁCIL</Text>
+            <Text style={s.diffDesc}>IA aleatoria</Text>
+          </ScaleBtn>
+        </View>
+        <View style={s.diffCol}>
+          <ScaleBtn style={[s.diffBtn, s.diffHard]} onPress={() => onStart('hard')}>
+            <Ionicons name="skull-outline" size={rs(36)} color={colors.error} />
+            <Text style={[s.diffTitle, { color: colors.error }]}>DIFÍCIL</Text>
+            <Text style={s.diffDesc}>IA Minimax</Text>
+          </ScaleBtn>
+        </View>
       </View>
     </View>
   );
@@ -34,8 +38,10 @@ export default function SoloMenu({ onStart, onBack }: Props) {
 const makeStyles = (c: ThemeColors) => StyleSheet.create({
   subSection: { gap: rs(12) },
   diffRow: { flexDirection: 'row', gap: rs(14) },
+  // El ancho se reparte aquí: ScaleBtn aplica el estilo a su contenido, no al botón.
+  diffCol: { flex: 1 },
   diffBtn: {
-    flex: 1, alignItems: 'center', paddingVertical: rs(26),
+    alignItems: 'center', paddingVertical: rs(26),
     borderRadius: 18, borderWidth: 1.5, gap: rs(10),
   },
   diffEasy: {

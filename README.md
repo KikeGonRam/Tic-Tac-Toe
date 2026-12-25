@@ -1,22 +1,54 @@
 # TicTacToe X
 
+Tres en raya para dos personas en dos teléfonos distintos, en tiempo real, o contra la máquina.
+
 [![CI](https://github.com/KikeGonRam/Tic-Tac-Toe/actions/workflows/ci.yml/badge.svg)](https://github.com/KikeGonRam/Tic-Tac-Toe/actions/workflows/ci.yml)
 
-Tres en raya para dos personas en dos teléfonos distintos, en tiempo real, o contra la máquina. Hecho con Expo, React Native, TypeScript y Firebase Realtime Database.
+[Documentación](docs/README.md) · [Arquitectura](docs/referencia/ARQUITECTURA.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md)
 
-[Documentación](docs/README.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md)
+<p align="center"><img src="docs/assets/capturas/partida/02-tu-turno.png" alt="Partida en línea con el turno, el marcador y el tablero" width="300"></p>
 
-![Menú, sala en espera, partida, fin de ronda y aviso de sala inexistente](docs/assets/pantallas.png)
+## Funcionalidades
 
-## Qué hace
-
-- **Multijugador:** una persona crea la sala y comparte un código de 6 caracteres; la otra entra con él.
-- **Modo solo:** fácil (jugadas al azar) o difícil (minimax, no se le puede ganar).
-- Serie de hasta 5 rondas; gana quien llega antes a 3. Con puntos iguales tras la quinta decide quien ganó esa ronda y, si también fue empate, la serie queda empatada.
-- 15 segundos por turno. Al agotarse, se juega una casilla libre al azar.
+- Partida entre dos dispositivos: quien crea la sala comparte un código de 6 caracteres.
+- Modo solo con dos niveles; en el difícil la máquina no pierde nunca.
+- Serie de hasta 5 rondas: gana quien llega antes a 3.
+- 15 segundos por turno; al agotarse se juega una casilla libre al azar.
 - Tema claro y oscuro, sonidos y música.
 
-## Arrancar
+## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph gApp [App en cada teléfono]
+    pantallas([<b>screens y components</b><br/>React Native]) --> hooks[<b>hooks</b><br/>estado de la partida]
+    hooks --> salas[<b>services</b><br/>transacciones de la sala]
+    hooks --> reglas[<b>utils</b><br/>reglas y máquina]
+    salas --> reglas
+  end
+  salas <-->|tiempo real| db[(<b>Firebase</b><br/>rooms/CÓDIGO)]
+
+  classDef grupo fill:none,stroke:#8c959f,stroke-dasharray:4 4
+  classDef cliente fill:#0969da,stroke:#0a3069,color:#fff,rx:8,ry:8
+  classDef entrada fill:#8250df,stroke:#512a97,color:#fff,rx:8,ry:8
+  classDef logica fill:#1a7f37,stroke:#0f5323,color:#fff,rx:8,ry:8
+  classDef dato fill:#bc4c00,stroke:#762c00,color:#fff,rx:8,ry:8
+  classDef externo fill:#57606a,stroke:#32383f,color:#fff,rx:8,ry:8
+  class pantallas cliente
+  class hooks entrada
+  class salas,reglas logica
+  class db dato
+  class gApp grupo
+```
+
+| Componente | Tecnología |
+| --- | --- |
+| App | Expo SDK 56, React Native, Expo Router, TypeScript |
+| Tiempo real | Firebase Realtime Database con reglas propias |
+| Pruebas | Jest, Testing Library y emulador de Firebase |
+| Builds | EAS |
+
+## Inicio rápido
 
 Necesitas Node 24 y Expo Go en el teléfono, o un navegador.
 
@@ -24,55 +56,33 @@ Necesitas Node 24 y Expo Go en el teléfono, o un navegador.
 git clone https://github.com/KikeGonRam/Tic-Tac-Toe.git
 cd Tic-Tac-Toe
 npm ci
-npx expo start      # escanea el QR, o pulsa "w" para abrirlo en el navegador
+npx expo start
 ```
 
-### Usar tu propia base de Firebase
+Para usar tu propia base o el emulador, sigue la [guía de instalación](docs/manual/INSTALACION.md).
 
-1. Crea un proyecto en la [consola de Firebase](https://console.firebase.google.com) y una **Realtime Database** en modo bloqueado.
-2. Registra una app web y copia sus datos en `src/services/firebase.ts`.
-3. Publica las reglas: `npx firebase-tools deploy --only database --project TU-PROYECTO`.
+## Vista previa
 
-No uses el modo de prueba de Firebase: deja la base abierta a cualquiera.
+| Menú | Sala en espera | Fin de ronda |
+| --- | --- | --- |
+| ![Menú principal](docs/assets/capturas/menu/01-inicio.png) | ![Código de sala para compartir](docs/assets/capturas/partida/01-sala-en-espera.png) | ![Aviso de ronda ganada](docs/assets/capturas/partida/03-ronda-ganada.png) |
 
-### Desarrollar sin tocar la base real
+Todas las pantallas están en la [guía de uso](docs/manual/USO.md).
 
-Requiere Java 25 o posterior.
+## Pruebas
 
-```bash
-cp .env.example .env    # y pon EXPO_PUBLIC_DATABASE_EMULATOR=127.0.0.1:9000
-npm run emulador        # en otra terminal: npx expo start --web
-```
+| Nivel | Comando | Qué comprueba |
+| --- | --- | --- |
+| UT y UAT | `npm test` | Reglas del juego, máquina, reloj y recorridos de pantalla |
+| SIT | `npm run test:reglas` | Tres clientes contra el emulador con las reglas reales |
 
-## Comandos
+Cobertura por función y última ejecución en la [guía de pruebas](docs/referencia/PRUEBAS.md).
 
-| Comando | Qué comprueba |
+## Documentación
+
+| Necesidad | Guía |
 | --- | --- |
-| `npm run lint` | ESLint con las reglas de Expo, sin avisos |
-| `npm run typecheck` | Tipos de TypeScript |
-| `npm test` | Reglas del juego, reloj y recorridos de pantalla |
-| `npm run test:reglas` | Dos clientes reales contra el emulador con `database.rules.json` |
-| `npm run build:web` | Compila la versión web en `dist/` |
-
-## Organización
-
-```
-src/
-  app/          rutas de Expo Router: layout y pantalla única
-  screens/      menú, espera y partida
-  components/   ui/ (genéricos), lobby/ (menú), game/ (partida)
-  hooks/        partida en solitario, multijugador, reloj, sonido
-  services/     conexión a Firebase y operaciones de la sala
-  utils/        reglas del juego, rival de la máquina, códigos de sala
-  theme/        colores, tamaños y estilos según el tema
-  types/        tipos compartidos
-tests/          UT (unidades), SIT (emulador), UAT (recorridos)
-```
-
-## Límites
-
-- Sin cuentas: quien tenga el código de una sala puede escribir en ella. Las reglas validan el formato de los datos, no quién mueve.
-- Si una persona cierra la app, la otra no recibe aviso, y su reloj no se agota porque corre en el dispositivo de quien tiene el turno.
-- Las salas terminadas no se borran solas: hay que limpiarlas desde la consola.
-- `npm audit` señala fallos altos en `image-size`, `decode-uri-component` y `parse5`, que llegan con Expo SDK 56 y Jest y no tienen versión compatible. No hay ninguno crítico.
-- La versión web se ha probado en Edge. Los builds nativos con `expo-audio` no se han probado en un teléfono.
+| Instalar y configurar | [Instalación](docs/manual/INSTALACION.md) |
+| Jugar | [Uso](docs/manual/USO.md) |
+| Entender el código | [Arquitectura](docs/referencia/ARQUITECTURA.md) y [decisiones](docs/referencia/DECISIONES.md) |
+| Publicar reglas o builds | [Despliegue](docs/referencia/DESPLIEGUE.md) |
