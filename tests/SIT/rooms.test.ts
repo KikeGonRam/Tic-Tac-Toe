@@ -18,16 +18,20 @@ function client(name: string): Database {
   return db;
 }
 
-let ana: Database, beto: Database, carla: Database;
+let ana: Database, beto: Database, carla: Database, observer: Database;
 beforeAll(() => {
   if (!host) throw new Error('Ejecuta estas pruebas con: npm run test:reglas');
-  [ana, beto, carla] = ['ana', 'beto', 'carla'].map(client);
+  [ana, beto, carla, observer] = ['ana', 'beto', 'carla', 'observer'].map(client);
 });
 afterEach(() => { stops.splice(0).forEach(stop => stop()); });
 afterAll(() => Promise.all(apps.map(deleteApp)));
 
-const read = async (db: Database, code: string): Promise<GameState> =>
-  parseRoom((await get(ref(db, `rooms/${code}`))).val());
+/**
+ * Estado que tiene el servidor. Lee un cliente que no escucha la sala: en los demás, get() devuelve
+ * su copia local, que puede no tener aún la última jugada del rival.
+ */
+const read = async (code: string): Promise<GameState> =>
+  parseRoom((await get(ref(observer, `rooms/${code}`))).val());
 
 /** Se suscribe como hace la app y espera al primer estado. */
 const watch = (db: Database, code: string) =>
@@ -47,7 +51,7 @@ describe('sala', () => {
     const code = await startGame();
     expect(await playMove(ana, code, 'player1', 0)).toBe(true);
     expect(await playMove(beto, code, 'player2', 4)).toBe(true);
-    const state = await read(ana, code);
+    const state = await read(code);
     expect(state.board).toEqual(['O', null, null, null, 'X', null, null, null, null]);
     expect(state.currentTurn).toBe('player1');
   });
@@ -62,7 +66,7 @@ describe('sala', () => {
     const code = await startGame();
     await playMove(ana, code, 'player1', 0);
     expect(await joinRoom(carla, code)).toBe('full');
-    expect((await read(ana, code)).board[0]).toBe('O');
+    expect((await read(code)).board[0]).toBe('O');
   });
 
   test('un código inexistente o mal escrito no crea nada', async () => {
@@ -76,7 +80,7 @@ describe('sala', () => {
     expect(await playMove(beto, code, 'player2', 0)).toBe(false);
     await playMove(ana, code, 'player1', 0);
     expect(await playMove(beto, code, 'player2', 0)).toBe(false);
-    expect((await read(ana, code)).board[0]).toBe('O');
+    expect((await read(code)).board[0]).toBe('O');
   });
 
   test('si ambos pulsan "siguiente ronda" a la vez, avanza una', async () => {
@@ -84,10 +88,10 @@ describe('sala', () => {
     for (const [db, player, cell] of [
       [ana, 'player1', 0], [beto, 'player2', 3], [ana, 'player1', 1], [beto, 'player2', 4], [ana, 'player1', 2],
     ] as const) await playMove(db, code, player, cell);
-    expect((await read(ana, code)).phase).toBe('round_over');
+    expect((await read(code)).phase).toBe('round_over');
     const done = await Promise.all([advanceRound(ana, code), advanceRound(beto, code)]);
     expect(done.filter(Boolean)).toHaveLength(1);
-    expect((await read(ana, code)).round).toBe(2);
+    expect((await read(code)).round).toBe(2);
   });
 
   test('dejar de escuchar corta los avisos de esa sala', async () => {
@@ -97,7 +101,7 @@ describe('sala', () => {
     stop();
     onState.mockClear();
     await playMove(ana, code, 'player1', 0);
-    await read(beto, code);
+    await read(code);
     expect(onState).not.toHaveBeenCalled();
   });
 });
