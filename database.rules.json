@@ -8,6 +8,7 @@
         ".write": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.exists() && (data.exists() ? newData.child('phase').val() !== 'waiting' : newData.child('phase').val() === 'waiting')",
         ".validate": "newData.hasChildren(['currentTurn', 'scores', 'round', 'phase', 'players'])",
         "board": {
+          ".validate": "newData.hasChildren()",
           "$cell": {
             ".validate": "$cell.matches(/^[0-8]$/) && (newData.val() === 'O' || newData.val() === 'X')"
           }

@@ -148,6 +148,7 @@ describe('reglas de la base', () => {
     const code = await startGame();
     await denied(update(ref(beto, `rooms/${code}`), { nota: 'x' }));
     await denied(update(ref(beto, `rooms/${code}/board`), { 0: 'Z' }));
+    await denied(set(ref(beto, `rooms/${code}/board`), 'texto'));
     await denied(update(ref(beto, `rooms/${code}/scores`), { player2: 99 }));
   });
 
